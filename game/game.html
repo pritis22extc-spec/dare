@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Dare Wheel</title>
+  <style>
+    :root {
+      --primary-color: #ffffff;
+      --accent-color: #ffeb3b;
+      --bg-gradient: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-gradient);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: 30px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    h2 { margin-bottom: 30px; text-transform: uppercase; letter-spacing: 2px; }
+
+    /* The Wheel Styling */
+    .wheel-container {
+      position: relative;
+      width: 350px;
+      height: 350px;
+      margin: 0 auto;
+      border: 10px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    /* The Center Pin */
+    .wheel-container::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      transition: transform 3s cubic-bezier(0.15, 0, 0.15, 1);
+    }
+
+    .option {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      transform-origin: 100% 100%;
+      left: 0;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+    }
+
+    .option span {
+      transform: rotate(-30deg) translateY(-60px); /* Adjusts text position in the slice */
+      width: 120px;
+      font-size: 14px;
+      line-height: 1.2;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+
+    /* Segment Colors */
+    .option:nth-child(1) { background: #FF595E; transform: rotate(0deg); }
+    .option:nth-child(2) { background: #FFCA3A; transform: rotate(60deg); color: #333;}
+    .option:nth-child(3) { background: #8AC926; transform: rotate(120deg); }
+    .option:nth-child(4) { background: #1982C4; transform: rotate(180deg); }
+    .option:nth-child(5) { background: #6A4C93; transform: rotate(240deg); }
+    .option:nth-child(6) { background: #FF924C; transform: rotate(300deg); }
+
+    .pointer {
+      position: absolute;
+      top: -35px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3));
+      z-index: 20;
+    }
+
+    button {
+      margin-top: 40px;
+      padding: 15px 50px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #b21f1f;
+      background: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: var(--accent-color);
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    #result {
+      height: 30px;
+      margin-top: 25px;
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--accent-color);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>🎯 Dare Wheel</h2>
+
+  <div class="wheel-container">
+    <svg class="pointer" viewBox="0 0 100 100">
+      <polygon points="50,0 20,60 80,60" fill="white" stroke="#333" stroke-width="2"/>
+    </svg>
+    
+    <div class="wheel" id="wheel">
+      <div class="option"><span>Upload funny pic</span></div>
+      <div class="option"><span>Phone Speech</span></div>
+      <div class="option"><span>Mummify!</span></div>
+      <div class="option"><span>20 Pushups</span></div>
+      <div class="option"><span>Soap Seller</span></div>
+      <div class="option"><span>This or That</span></div>
+    </div>
+  </div>
+
+  <button id="spinBtn" onclick="spinWheel()">SPIN TO DARE</button>
+  <div id="result"></div>
+</div>
+
+<script>
+  let currentRotation = 0;
+  const btn = document.getElementById("spinBtn");
+  const result = document.getElementById("result");
+  const wheel = document.getElementById("wheel");
+
+  const dares = [
+    "Upload a funny pic on social media!",
+    "Call someone and give a random speech!",
+    "Mummification challenge time!",
+    "Do 20 push-ups right now!",
+    "Act as a soap seller on video!",
+    "Answer a 'This or That' question!"
+  ];
+
+  function spinWheel() {
+    btn.disabled = true;
+    result.innerText = "Good luck...";
+    
+    // Minimum 5 full spins + random degrees
+    const extraSpins = 1800; 
+    const randomDegree = Math.floor(Math.random() * 360);
+    currentRotation += (extraSpins + randomDegree);
+
+    wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+    setTimeout(() => {
+      // Calculate which segment is at the top (0 degrees)
+      // Since segments are 60 deg each:
+      const normalizedRotation = currentRotation % 360;
+      // Subtracting from 360 because the wheel spins clockwise
+      const index = Math.floor((360 - normalizedRotation) / 60) % 6;
+      
+      result.innerText = "🔥 " + dares[index];
+      btn.disabled = false;
+    }, 3000);
+  }
+</script>
+
+</body>
+</html>
